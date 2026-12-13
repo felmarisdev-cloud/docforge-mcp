@@ -1,7 +1,8 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-  "name": "link.docforge/docforge-mcp",
-  "description": "Visual multi-page document & template studio with 15 MCP tools: create documents/templates from scratch, fill templates, batch-generate up to 50 docs, AI-translate, and issue verifiable QR links.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.felmarisdev-cloud/docforge-mcp",
+  "title": "DocForge",
+  "description": "Visual multi-page document & template studio with 15 MCP tools for PDF, QR & X.509 signing.",
   "version": "1.48.2",
   "websiteUrl": "https://docforge.link",
   "repository": {
@@ -15,7 +16,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer API key created in DocForge (Profile > API & AI Agents), format: Bearer df_live_...",
+          "description": "Bearer API key from https://docforge.link (Profile > API & AI Agents), format: Bearer df_live_...",
           "isRequired": true,
           "isSecret": true
         }
