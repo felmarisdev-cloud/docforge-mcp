@@ -1,0 +1,12 @@
+startCommand:
+  type: http
+  url: https://docforge.link/mcp
+  configSchema:
+    type: object
+    required:
+      - apiKey
+    properties:
+      apiKey:
+        type: string
+        title: DocForge API Key
+        description: Create a scoped API key (df_live_...) in https://docforge.link under Profile > API & AI Agents.

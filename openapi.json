@@ -1,0 +1,262 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DocForge API v1",
+    "version": "1.45.0",
+    "description": "API REST para listar plantillas, generar documentos desde plantillas, traducir con IA y emitir documentos verificables con QR en DocForge (docforge.link). TambiÃ©n disponible como servidor MCP en https://docforge.link/mcp."
+  },
+  "servers": [
+    {
+      "url": "https://docforge.link/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Clave API personal generada en DocForge âº Perfil âº API y Agentes IA (formato df_live_...)"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyBearer": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Estado de la API",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Servicio operativo"
+          }
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "summary": "Listar plantillas disponibles",
+        "responses": {
+          "200": {
+            "description": "Lista de plantillas propias y del sistema"
+          }
+        }
+      },
+      "post": {
+        "summary": "Crea una plantilla nueva desde cero con canvas y elements[] (sin n8n)",
+        "responses": {
+          "201": {
+            "description": "Plantilla creada en Plantillas > MÃ­as"
+          }
+        }
+      }
+    },
+    "/templates/{id}/fields": {
+      "get": {
+        "summary": "Listar campos de texto editables de una plantilla",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campos editables de la plantilla"
+          }
+        }
+      }
+    },
+    "/documents": {
+      "get": {
+        "summary": "Listar documentos del usuario",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "issued"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de documentos"
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear documento desde plantilla rellenando campos",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "template_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "es",
+                      "en",
+                      "fr",
+                      "de",
+                      "pt",
+                      "it"
+                    ]
+                  },
+                  "replacements": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Documento borrador creado"
+          }
+        }
+      }
+    },
+    "/documents/{id}": {
+      "get": {
+        "summary": "Leer campos y estado de un documento",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalle del documento"
+          }
+        }
+      }
+    },
+    "/documents/{id}/translate": {
+      "post": {
+        "summary": "Traducir documento con IA manteniendo el diseÃ±o",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "target_lang"
+                ],
+                "properties": {
+                  "target_lang": {
+                    "type": "string",
+                    "enum": [
+                      "es",
+                      "en",
+                      "fr",
+                      "de",
+                      "pt",
+                      "it"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Documento traducido"
+          }
+        }
+      }
+    },
+    "/documents/{id}/issue": {
+      "post": {
+        "summary": "Emitir documento y generar enlace privado verificable",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expires_days": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Documento emitido con verify_url y share_url"
+          }
+        }
+      }
+    },
+    "/schema": {
+      "get": {
+        "summary": "Esquema de lienzo (canvas) y objetos (elements) para crear diseÃ±os desde cero",
+        "responses": {
+          "200": {
+            "description": "Presets de canvas, tipos de elementos y ejemplo"
+          }
+        }
+      }
+    }
+  }
+}
